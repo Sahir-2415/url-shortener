@@ -1,7 +1,7 @@
 import express from 'express'
 import cors from 'cors'
 import mongoose from 'mongoose'
-
+import redirectToOriginal from './controllers/linkController.js'
 const app=express()
 
 app.use(cors({origin:process.env.CLIENT_URL}))
@@ -15,5 +15,8 @@ app.get('/api/health',(req,res)=>{
         // uptime returns how many seconds the server has been running
     })
 })
+
+app.get('/:slug',redirectToOriginal)
+
 
 export default app
