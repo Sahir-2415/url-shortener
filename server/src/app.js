@@ -1,7 +1,7 @@
 import express from 'express'
 import cors from 'cors'
 import mongoose from 'mongoose'
-import redirectToOriginal from './controllers/linkController.js'
+import linkController from './controllers/linkController.js'
 const app=express()
 
 app.use(cors({origin:process.env.CLIENT_URL}))
@@ -16,7 +16,7 @@ app.get('/api/health',(req,res)=>{
     })
 })
 
-app.get('/:slug',redirectToOriginal)
-
+app.get('/:slug',linkController.redirectToOriginal)
+app.post('/api/links',linkController.createLink)
 
 export default app
