@@ -15,8 +15,7 @@ app.get('/api/health',(req,res)=>{
         // uptime returns how many seconds the server has been running
     })
 })
-
-app.get('/:slug',linkController.redirectToOriginal)
 app.post('/api/links',linkController.createLink)
+app.get('/:slug',linkController.redirectToOriginal)
 
 export default app
