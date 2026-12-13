@@ -1,5 +1,6 @@
 import linkModel from '../models/linkModel.js'
 import generateSlug from '../utils/generateSlug.js'
+import AppError from '../utils/AppError.js'
 
 const redirectToOriginal=async(req,res)=>{
     const slug=req.params.slug
@@ -8,14 +9,19 @@ const redirectToOriginal=async(req,res)=>{
         slug:slug
     })
     if(!link){
-        return res.status(404).json({
-            message:"No link with this slug is present"
-        })
+        // passing to central error handler , using throw here and not next like in validate.js bcz this is async and that was sync
+        throw new AppError("No link with this slug present",404);
+        // return res.status(404).json({
+        //     message:"No link with this slug is present"
+        // })
     }
     if(link.expiresAt && link.expiresAt<new Date()){
-        return res.status(404).json({
-            message:"Link has expired"
-        })
+        // passing to central error handler
+        throw new AppError("Link has expired",410);
+    
+        // return res.status(404).json({
+        //     message:"Link has expired"
+        // })
     }
     return res.redirect(302,link.originalUrl);
 }
@@ -41,22 +47,27 @@ const createLink=async(req,res)=>{
         }catch(err){
             if(err.code===11000){
                 if(isCustomSlug){ // if we created custom slug and it matches with already present one
-                    return res.status(409).json({// 409 means conflict , requested resource conflicts with existing data
-                        message:"The slug already exists , Try another one"
-                    })
+                    // return res.status(409).json({// 409 means conflict , requested resource conflicts with existing data
+                    //     message:"The slug already exists , Try another one"
+                    // })
+                    throw new AppError("The slug already exists,Try another one",409)
                 }
                 // continue executes 5 times if no custom slug is present
                 continue;
             }
             console.log(err);
-            return res.status(500).json({
-                message:"Server error"
-            })
+            // return res.status(500).json({
+            //     message:"Server error"
+            // })
+            throw err
         }
     }
-    return res.status(500).json({
-        message:"Unable to generate unique slug , please try again later"
-    })
+
+    throw new AppError("Unable to generate unique slug , please try again later",500);
+
+    // return res.status(500).json({
+    //     message:"Unable to generate unique slug , please try again later"
+    // })
 }
 
 export default {redirectToOriginal,createLink}

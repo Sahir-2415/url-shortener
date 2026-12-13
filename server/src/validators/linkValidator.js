@@ -11,8 +11,14 @@ const createLinkSchema=z.object({
     url:z.url({
         error:"Please enter a valid URL"
     }).refine((value)=>{
-        const protocol= new URL(value).protocol;
-        return protocol ==="http:" || protocol==="https:"
+        try{
+            const protocol=new URL(value).protocol
+            return protocol==="http:" || protocol==="https:"
+        }catch(err){
+            return false;
+        }
+        // const protocol= new URL(value).protocol;
+        // return protocol ==="http:" || protocol==="https:"
     },{
         message:"Only HTTP and HTTPS URLs are allowed"
     }),
