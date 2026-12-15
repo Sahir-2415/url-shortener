@@ -27,7 +27,7 @@ const redirectToOriginal=async(req,res)=>{
 }
 
 const createLink=async(req,res)=>{
-    const {url,customSlug}=req.body;
+    const {url,customSlug,expiresAt}=req.body;
     const isCustomSlug=Boolean(customSlug);
     for(let attempt=1;attempt<=5;attempt++){
         try{
@@ -37,7 +37,8 @@ const createLink=async(req,res)=>{
             }
             const link= await linkModel.create({ // await because create function returns a promise
                     originalUrl:url,
-                    slug:slug
+                    slug:slug,
+                    expiresAt:expiresAt || null
             })
             const shortUrl=`${process.env.BASE_URL}/${link.slug}`;
             return res.status(201).json({
