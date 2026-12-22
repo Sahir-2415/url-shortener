@@ -7,6 +7,8 @@ import validate from './middlewares/validate.js'
 import createLinkSchema from './validators/linkValidator.js'
 import errorHandler from './middlewares/errorHandler.js'
 import AppError from './utils/AppError.js'
+import authRoutes from './routes/authRoutes.js'
+
 
 app.use(cors({origin:process.env.CLIENT_URL}))
 app.use(express.json())
@@ -21,6 +23,8 @@ app.get('/api/health',(req,res)=>{
 })
 app.post('/api/links',validate(createLinkSchema),linkController.createLink)
 app.get('/:slug',linkController.redirectToOriginal)
+
+app.use('/api/auth',authRoutes)
 
 app.use((req,res,next)=>{
     next(new AppError("Route not found",404)) // next forwards it to the next line
