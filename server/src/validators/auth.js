@@ -1,6 +1,6 @@
 import {z} from 'zod';
 
-const signupSchema=z.object({
+export const signupSchema=z.object({
     email:z.email({
         error:"Please enter a valid email"
     }).transform(value=>value.trim().toLowerCase()),
@@ -10,4 +10,10 @@ const signupSchema=z.object({
     .max(64,"password cannot exceed 64 characters")
 })
 
-export default signupSchema
+export const loginSchema=z.object({
+    email:z.email({
+        error:"Please enter a valid email"
+    }).transform(value=>value.trim().toLowerCase()),
+    password:z.string()
+})
+

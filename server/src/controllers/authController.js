@@ -1,6 +1,9 @@
 import userModel from "../models/user.js";
 import { hashPassword,comparePassword } from "../utils/password.js";
-const signup=async(req,res,next)=>{
+import AppError from "../utils/AppError.js";
+import generateTokens from "../utils/generateTokens.js";
+export const signup=async(req,res,next)=>{
+    try{
     const email=req.body.email;
     const password=req.body.password
     const hashPass=await hashPassword(password);
@@ -8,13 +11,65 @@ const signup=async(req,res,next)=>{
         email:email,
         passwordHash:hashPass
     })
-    return res.status(201).json({
+    
+        return res.status(201).json({
         message:"Account created successfully",
         user:{
             id:user._id,
             email:user.email
         }
-    })
+        })
+    }catch(error){
+        if(error.code===11000){
+            return next(
+                new AppError('An account with this email already exists',409)
+                        // next passes the error handling middleware
+            );
+        }
+        next(error);
+        // unexpected error caught by catch block is passed to the error handler
+    }
+    
 }
 
-export default signup
+export const login= async (req,res,next)=>{
+    try{
+        const {email,password}=req.body;
+        const user= await userModel.findOne({
+            email:email
+        })
+        if(!user){
+            return next(new AppError("Invalid email or password",401))
+        }
+        const isMatch=await comparePassword(
+            password,
+            user.passwordHash
+        )
+        if(!isMatch){
+            return next(new AppError("Invalid email or password",401))
+        }
+        const {accessToken,refreshToken}=generateTokens(user._id);
+
+        // we will set the refresh token in the httpOnly cookie and we will send the access token to the frontend so that frontend sends it with protected API requests
+        res.cookie('refreshToken',refreshToken,{
+            httpOnly:true,
+            secure:process.env.NODE_ENV==='production',
+            // in development secure = false so cookies can work over local HTTP , when production , secure is true so cookies are only sent over HTTPS
+            sameSite:'lax',
+            maxAge:7*24*60*60*1000
+        })
+        return res.status(200).json({
+            message:"Login successful",
+            accessToken,
+            user:{
+                id:user._id,
+                email:user.email
+            }
+        })
+    }catch(error){
+        next(error);
+        //pass the unexpected error to the central error handler
+    }
+    
+}
+
