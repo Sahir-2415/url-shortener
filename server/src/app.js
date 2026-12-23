@@ -8,8 +8,9 @@ import createLinkSchema from './validators/linkValidator.js'
 import errorHandler from './middlewares/errorHandler.js'
 import AppError from './utils/AppError.js'
 import authRoutes from './routes/authRoutes.js'
+import cookieParser from 'cookie-parser'
 
-
+app.use(cookieParser)
 app.use(cors({origin:process.env.CLIENT_URL}))
 app.use(express.json())
 
