@@ -83,8 +83,7 @@ export const refresh=async(req,res,next)=>{
         const decoded=jwt.verify(refToken,process.env.REFRESH_TOKEN_SECRET);
         // jwt.verify gave us the decoded payload
         const userId=decoded.userId;
-        const user=await userModel.findOne(userId)
-        //not {userId} because userId contains the user's MONGODB ID , this way we can directly search by _id
+        const user=await userModel.findById(userId)
         if(!user){
             return next(new AppError("Invalid refresh Token",401));
         }
@@ -106,4 +105,21 @@ export const refresh=async(req,res,next)=>{
     }
     
 
+}
+
+export const logout=async(req,res,next)=>{
+    // at logout we are clearing the refresh token cookie
+    try{
+        // res.clearCookie("name of the cookie to be deleted",options)
+        res.clearCookie("refreshToken",{
+            httpOnly:true,
+            secure:process.env.NODE_ENV==='production',
+            sameSite:"lax"
+        });
+        return res.status(200).json({
+            message:"Logged out successfully"
+        })
+    }catch(error){
+        next(error);
+    }
 }
