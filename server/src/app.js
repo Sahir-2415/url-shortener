@@ -47,6 +47,9 @@ app.get('/api/test-optional-auth',optionalAuth,(req,res)=>{
 
 app.use('/api/auth',authRoutes)
 
+app.get('/api/links/my-links',requireAuth,linkController.getMyLinks);
+
+
 app.use((req,res,next)=>{
     next(new AppError("Route not found",404)) // next forwards it to the next line
 })

@@ -72,4 +72,23 @@ const createLink=async(req,res)=>{
     // })
 }
 
-export default {redirectToOriginal,createLink}
+
+const getMyLinks=async(req,res,next)=>{
+    try{
+        const userId=req.user.userId;
+        if(!userId){
+            return next(new AppError("Unauthorizes",401));
+        }
+        const links=await linkModel.find({
+            userId:userId
+        })
+        return res.status(200).json({
+            links
+        })
+    }catch(error){
+        next(error);
+        // means this is a mongo db error not an authentication error so it will be handled by central handler where the status code and message is passed
+    }
+}
+
+export default {redirectToOriginal,createLink,getMyLinks}
