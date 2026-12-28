@@ -9,9 +9,13 @@ import errorHandler from './middlewares/errorHandler.js'
 import AppError from './utils/AppError.js'
 import authRoutes from './routes/authRoutes.js'
 import cookieParser from 'cookie-parser'
+import {requireAuth} from './middlewares/requireAuth.js'
+import { optionalAuth } from './middlewares/optionalAuth.js'
+import { optional } from 'zod'
 
 app.use(cookieParser())
-app.use(cors({origin:process.env.CLIENT_URL}))
+app.use(cors({origin:process.env.CLIENT_URL,credentials:true}))
+// credentials:true tells browser that frontend is allowed to make credentialed request to the backend
 app.use(express.json())
 
 // Health check API to check whether db and backend are working 
@@ -24,6 +28,21 @@ app.get('/api/health',(req,res)=>{
 })
 app.post('/api/links',validate(createLinkSchema),linkController.createLink)
 app.get('/:slug',linkController.redirectToOriginal)
+
+//Testing protected route - requireAuth
+
+app.get('/api/test-auth',requireAuth,(req,res)=>{
+    res.json({
+        message:"Authenticated successfully",
+        user:req.user
+    })
+})
+app.get('/api/test-optional-auth',optionalAuth,(req,res)=>{
+    res.status(200).json({
+        message:"Request Allowed",
+        user:req.user
+    })
+})
 
 app.use('/api/auth',authRoutes)
 
