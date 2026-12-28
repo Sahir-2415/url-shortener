@@ -14,6 +14,16 @@ const linkSchema=new mongoose.Schema({
     expiresAt:{
         type:Date,
         default:null
+    },
+    userId:{
+        type:mongoose.Schema.Types.ObjectId,
+        // ObjectId - stores the user's MongoDB ID
+        ref:'User',
+        //establishes a reference to User Model
+        default:null,
+        //anonymous links have no owner
+        index:true
+        // makes searching links by userID more efficient
     }
 },{
     timestamps:true

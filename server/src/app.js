@@ -26,7 +26,8 @@ app.get('/api/health',(req,res)=>{
         // uptime returns how many seconds the server has been running
     })
 })
-app.post('/api/links',validate(createLinkSchema),linkController.createLink)
+app.post('/api/links',optionalAuth,validate(createLinkSchema),linkController.createLink)
+// why this order? - optionalAuth identifies user , if logged in , validate checks the submitted URL data and createLink saves the link with the correct owner
 app.get('/:slug',linkController.redirectToOriginal)
 
 //Testing protected route - requireAuth

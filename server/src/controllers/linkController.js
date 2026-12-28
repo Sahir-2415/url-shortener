@@ -38,7 +38,8 @@ const createLink=async(req,res)=>{
             const link= await linkModel.create({ // await because create function returns a promise
                     originalUrl:url,
                     slug:slug,
-                    expiresAt:expiresAt || null
+                    expiresAt:expiresAt || null,
+                    userId:req.user?.userId || null
             })
             const shortUrl=`${process.env.BASE_URL}/${link.slug}`;
             return res.status(201).json({
