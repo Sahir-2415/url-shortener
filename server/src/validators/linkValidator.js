@@ -7,7 +7,7 @@ const reservedSlug=[
     "admin",
     "register"
 ]
-const createLinkSchema=z.object({
+export const createLinkSchema=z.object({
     url:z.url({
         error:"Please enter a valid URL"
     }).refine((value)=>{
@@ -36,4 +36,12 @@ const createLinkSchema=z.object({
     }).optional()
 })
 
-export default createLinkSchema;
+
+export const updateExpirySchema=z.object({
+    expiresAt:z.coerce.date()
+    .refine(
+        date=>new Date(date)>new Date(),
+        "Expiry date must be in the future"
+    ).nullable()
+})
+

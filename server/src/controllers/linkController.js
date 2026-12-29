@@ -155,4 +155,31 @@ const deleteLink=async(req,res,next)=>{
     }
 }
 
-export default {redirectToOriginal,createLink,getMyLinks,deleteLink}
+const updateLinkExpiry=async(req,res,next)=>{
+    try{
+        const {expiresAt}=req.body;
+        const linkId=req.params.id;
+        const userId=req.user.userId;
+        const link=await linkModel.findOneAndUpdate ({
+            _id:linkId,
+            userId:userId
+        },{
+            $set:{expiresAt:expiresAt}
+        },{
+            new:true
+        }
+        )
+        if(!link){
+            return next(new AppError("Link not found",404));
+        }
+        return res.status(200).json({
+            message:"Link updated successfully",
+            link
+        })
+    }catch(error){
+        next(error);
+    }
+    
+}
+
+export default {redirectToOriginal,createLink,getMyLinks,deleteLink,updateLinkExpiry}

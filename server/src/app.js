@@ -4,7 +4,7 @@ import mongoose from 'mongoose'
 import linkController from './controllers/linkController.js'
 const app=express()
 import validate from './middlewares/validate.js'
-import createLinkSchema from './validators/linkValidator.js'
+import {createLinkSchema,updateExpirySchema} from './validators/linkValidator.js'
 import errorHandler from './middlewares/errorHandler.js'
 import AppError from './utils/AppError.js'
 import authRoutes from './routes/authRoutes.js'
@@ -50,6 +50,8 @@ app.use('/api/auth',authRoutes)
 app.get('/api/links/my-links',requireAuth,linkController.getMyLinks);
 
 app.delete('/api/links/delete-link/:id',requireAuth,linkController.deleteLink)
+
+app.patch('/api/links/:id/expiry',requireAuth,validate(updateExpirySchema),linkController.updateLinkExpiry)
 
 app.use((req,res,next)=>{
     next(new AppError("Route not found",404)) // next forwards it to the next line
