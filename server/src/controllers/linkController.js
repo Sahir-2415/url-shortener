@@ -76,6 +76,8 @@ const createLink=async(req,res)=>{
 const getMyLinks=async(req,res,next)=>{
     try{
         const userId=req.user.userId;
+        const search=req.query.search?.trim();
+        // removes extra spaces and safely handles cases where no search parameter is provided
         const page=Number(req.query.page)||1;
         if(!Number.isInteger(page) || page<1){
             return next(new AppError("Invalid page number",400));
@@ -88,14 +90,33 @@ const getMyLinks=async(req,res,next)=>{
         if(!userId){
             return next(new AppError("Unauthorizes",401));
         }
-        const links=await linkModel.find({
+        const query={
             userId:userId
-        }).skip(skip).limit(limit).sort({createdAt:-1})
+        }
+        //starting with UserId ,this ensures that the users can only search their own links 
+        if(search){
+            query.$or=[
+                {slug:{$regex:search,$options:'i'}},
+                {originalUrl:{$regex:search,$options:'i'}}
+            ];
+        }
+        // or means match either the slug or the url searched
+        // option i means ignore uppercase and lowercase differences
+
+
+        // const links=await linkModel.find({
+        //     userId:userId
+        // }).skip(skip).limit(limit).sort({createdAt:-1})
         // this shows the newest links first
 
-        const total=await linkModel.countDocuments({
-            userId:userId
-        })
+        const links=await linkModel.find(query).skip(skip).limit(limit).sort({createdAt:-1})
+
+        // const total=await linkModel.countDocuments({
+        //     userId:userId
+        // })
+
+        const total=await linkModel.countDocuments(query);
+
         const totalPages=Math.ceil(total/limit);
         const hasNextPage=page<totalPages;
         const hasPreviousPage=page>1;
@@ -114,4 +135,24 @@ const getMyLinks=async(req,res,next)=>{
     }
 }
 
-export default {redirectToOriginal,createLink,getMyLinks}
+const deleteLink=async(req,res,next)=>{
+    try{
+        const userId=req.user.userId
+        const linkId=req.params.id;
+        const link=await linkModel.findOneAndDelete({
+            _id:linkId,
+            userId:userId
+        })
+        if(!link){
+            return next(new AppError("Link not found",404))
+            // 404 handles someone trying to delete another user's links
+        }
+        return res.status(200).json({
+            message:"Link deleted successfully"
+        })
+    }catch(error){
+        next(error);
+    }
+}
+
+export default {redirectToOriginal,createLink,getMyLinks,deleteLink}

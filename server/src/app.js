@@ -49,6 +49,7 @@ app.use('/api/auth',authRoutes)
 
 app.get('/api/links/my-links',requireAuth,linkController.getMyLinks);
 
+app.delete('/api/links/delete-link/:id',requireAuth,linkController.deleteLink)
 
 app.use((req,res,next)=>{
     next(new AppError("Route not found",404)) // next forwards it to the next line
