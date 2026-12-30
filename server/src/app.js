@@ -32,18 +32,18 @@ app.get('/:slug',linkController.redirectToOriginal)
 
 //Testing protected route - requireAuth
 
-app.get('/api/test-auth',requireAuth,(req,res)=>{
-    res.json({
-        message:"Authenticated successfully",
-        user:req.user
-    })
-})
-app.get('/api/test-optional-auth',optionalAuth,(req,res)=>{
-    res.status(200).json({
-        message:"Request Allowed",
-        user:req.user
-    })
-})
+// app.get('/api/test-auth',requireAuth,(req,res)=>{
+//     res.json({
+//         message:"Authenticated successfully",
+//         user:req.user
+//     })
+// })
+// app.get('/api/test-optional-auth',optionalAuth,(req,res)=>{
+//     res.status(200).json({
+//         message:"Request Allowed",
+//         user:req.user
+//     })
+// })
 
 app.use('/api/auth',authRoutes)
 
